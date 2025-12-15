@@ -1,0 +1,74 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../lib/generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+model Board {
+    id String @id @default(cuid())
+    title String
+    orgId String
+    imageId String
+    imageFullUrl String @db.Text
+    imageThumbUrl String @db.Text
+    imageUserName String @db.Text
+    imageLinkHtml String @db.Text
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    lists List[]
+}
+
+model List {
+    id String @id @default(cuid())
+    title String
+    order Int
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    boardId String
+    board Board @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+    cards Card[]
+}
+
+model Card {
+    id String @id @default(cuid())
+    title String
+    description String?
+    order Int
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    listId String
+    list List @relation(fields: [listId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+    id String @id @default(cuid())
+    orgId String
+    action Action
+    entityId String
+    entityType EntityType
+    entityTitle String
+    userId String
+    userImage String @db.Text   
+    userName String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+enum Action {
+    CREATE
+    UPDATE
+    DELETE
+}
+
+enum EntityType {
+    BOARD
+    LIST
+    CARD
+}
